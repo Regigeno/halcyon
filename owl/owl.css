@@ -1,0 +1,167 @@
+/* Standalone Owl Night theme accents */
+.owl-theme .title {
+  font-size: 86px;
+  letter-spacing: 8px;
+  color: #f4ead2;
+  text-shadow: 0 0 22px rgba(245, 180, 72, 0.35), 3px 3px 0 #3a2006;
+}
+
+.owl-theme .subtitle {
+  margin: -4px 0 26px 4px;
+  color: #c9b489;
+}
+
+.owl-tag {
+  font-size: 20px;
+  letter-spacing: 3px;
+  color: #c99840;
+  margin: 0 0 8px 4px;
+}
+
+.owl-theme .menu-left {
+  width: 580px;
+}
+
+.owl-theme .menu-buttons button:hover,
+.owl-theme .panel button:hover,
+.owl-theme .message button:hover {
+  text-shadow: 0 0 12px #f2a830;
+}
+
+.mode-picker {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.mode-pill {
+  background: rgba(24, 18, 12, 0.85);
+  border: 1px solid #4a3a22;
+  color: #b7a688;
+  font-family: 'VT323', monospace;
+  font-size: 26px;
+  padding: 4px 16px;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: color .15s, border-color .15s, background .15s, box-shadow .15s;
+}
+
+.mode-pill:hover {
+  color: #f5ebd4;
+  border-color: #c99840;
+}
+
+.mode-pill.active {
+  background: rgba(180, 122, 34, 0.25);
+  border-color: #f0b850;
+  color: #fff3d6;
+  box-shadow: 0 0 14px rgba(240, 184, 80, 0.25);
+}
+
+.mode-desc {
+  font-size: 21px;
+  color: #b4a383;
+  min-height: 28px;
+  margin-bottom: 22px;
+  line-height: 1.2;
+}
+
+.owl-theme .menu-stats {
+  margin-top: 22px;
+  color: #a6987e;
+}
+
+.owl-theme .menu-stats .accent {
+  color: #f0c46c;
+}
+
+.owl-theme .menu-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: auto;
+  font-size: 18px;
+  color: #706656;
+}
+
+.foot-link {
+  color: #b89c68;
+  text-decoration: none;
+  letter-spacing: 1px;
+  transition: color .15s, text-shadow .15s;
+}
+
+.foot-link:hover {
+  color: #fff1cc;
+  text-shadow: 0 0 8px rgba(242, 168, 48, 0.6);
+}
+
+/* ---------- Rules panel ---------- */
+.rules-lead {
+  margin: -6px 0 8px;
+  color: #c2b396;
+  font-size: 24px;
+}
+
+.rules-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+}
+
+.rule-card {
+  border: 1px solid #3d3222;
+  background: rgba(16, 12, 9, 0.9);
+  padding: 14px 18px;
+}
+
+.rule-card-box {
+  border-color: #7a5824;
+  background: rgba(34, 24, 12, 0.9);
+}
+
+.rule-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  color: #f0c46c;
+  font-size: 26px;
+  margin-bottom: 4px;
+}
+
+.rule-head kbd {
+  font-family: 'VT323', monospace;
+  font-size: 21px;
+  color: #f7ebd2;
+  background: #241c12;
+  border: 1px solid #6b532c;
+  padding: 1px 8px;
+  white-space: nowrap;
+}
+
+.rule-card p {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.25;
+  color: #d6cbb5;
+}
+
+.rules-actions {
+  display: flex;
+  gap: 36px;
+  margin-top: auto;
+}
+
+.owl-theme .archive-list button.active {
+  color: #f0c46c;
+}
+
+.owl-theme .subtitles {
+  border-left-color: #c99840;
+}
+
+.owl-theme .subtitles .who {
+  color: #f0c46c;
+}

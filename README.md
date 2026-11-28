@@ -6,6 +6,12 @@ https://regigeno.github.io/halcyon/
 
 When played on GitHub Pages, your progress is saved locally in your browser.
 
+## Standalone Owl Night (Wise Night)
+
+Jump straight into the secret Owl Night as its own standalone game (with Standard, Relentless, and Endless Vigil modes):
+
+https://regigeno.github.io/halcyon/owl/
+
 ## Play on this computer
 
 ```

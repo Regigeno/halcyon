@@ -663,7 +663,9 @@ const Scenes = (() => {
         eyes.length = 0;
         const d = OFFICE.leftDoor;
         const ex = (d.x0 + d.x1) / 2 - scroll;
-        eyes.push({ x: ex - 22, y: 330, r: 9, color: '#d9e6ff', core: '#fff' }, { x: ex + 22, y: 330, r: 9, color: '#d9e6ff', core: '#fff' });
+        const col = s.wise && s.wiseCfg && s.wiseCfg.powerOwl ? '#ffb030' : '#d9e6ff';
+        const core = s.wise && s.wiseCfg && s.wiseCfg.powerOwl ? '#fff4d0' : '#fff';
+        eyes.push({ x: ex - 22, y: 330, r: 9, color: col, core }, { x: ex + 22, y: 330, r: 9, color: col, core });
       }
     }
     // feathers drifting

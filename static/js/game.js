@@ -75,10 +75,17 @@ const Game = (() => {
   // ---------------- setup ----------------
   function start(opts) {
     const ai = { raven: 0, eagle: 0, cardinal: 0, dove: 0, crane: 0, owl: 0, ...opts.ai };
+    const wiseCfg = {
+      boxDrain: 0.8, windowMax: 8, windowMin: 3, restMin: 7, restMax: 12,
+      powerRate: 4, endless: false, powerGain: 0, powerOwl: false, label: 'Wise Night',
+      ...(opts.wiseCfg || {}),
+    };
     s = {
       owl: { cam: null, stay: 0, turn: 0, timer: 0, seen: false, tick: 0 },
       wise: opts.night === WISE_NIGHT,
-      wiseOwl: { loc: 'roost', t: rand(10, 14), window: 0, prog: 0, cam: null, last: null },
+      wiseCfg,
+      wiseOwl: { loc: 'roost', t: rand(wiseCfg.restMin + 3, wiseCfg.restMax + 2), window: 0, prog: 0, cam: null, last: null },
+      wiseRepels: 0,
       mask: { on: false, anim: 0 },
       taze: { cd: 0, flash: 0 },
       wiseKill: null,
@@ -110,7 +117,8 @@ const Game = (() => {
     Sfx.stopAll();
     Sfx.startAmbience();
     Sfx.musicBoxStart();
-    if (s.call) setTimeout(() => { if (s && running && !s.dead) startCall(s.call); }, 2500);
+    const cur = s;
+    if (s.call) setTimeout(() => { if (s === cur && running && !s.dead) startCall(s.call); }, 2500);
     running = true;
     last = performance.now();
     requestAnimationFrame(loop);
@@ -125,9 +133,10 @@ const Game = (() => {
 
   // ---------------- phone call ----------------
   function startCall(text) {
+    const cur = s;
     Sfx.play.phoneRing();
     setTimeout(() => {
-      if (!s || !running) return;
+      if (s !== cur || !running) return;
       const sentences = text.match(/[^.!?\]]+[.!?\]]+\s*/g) || [text];
       s.sub = { active: true, idx: 0, sentences, t: 0, speaking: false, starts: [] };
       let acc = 0;
@@ -346,7 +355,7 @@ const Game = (() => {
       s.deathPending.t -= dt;
       if (s.camUp && s.deathPending.who !== 'power') { s.camUp = false; Sfx.play.camDown(); }
       if (s.deathPending.t <= 0) {
-        const who = s.deathPending.who === 'power' ? 'raven' : s.deathPending.who;
+        const who = s.deathPending.who === 'power' ? (s.wise && s.wiseCfg.powerOwl ? 'owl' : 'raven') : s.deathPending.who;
         s.killer = s.deathPending.who;
         s.dead = who;
         s.jumpT = 0;
@@ -363,7 +372,7 @@ const Game = (() => {
     }
 
     s.clock = s.time / HOUR;
-    if (s.clock >= 6) return win();
+    if (!s.wiseCfg.endless && s.clock >= 6) return win();
 
     updateCall(dt);
     updateView(dt);
@@ -426,7 +435,7 @@ const Game = (() => {
 
   function updatePower(dt) {
     if (s.powerOut) return;
-    s.power -= dt * (0.072 + (s.wise ? 4 : s.night) * 0.004) * usage();
+    s.power -= dt * (0.072 + (s.wise ? s.wiseCfg.powerRate : s.night) * 0.004) * usage();
     if (s.power <= 0) {
       s.power = 0;
       s.powerOut = true;
@@ -667,11 +676,14 @@ const Game = (() => {
   }
 
   // Aggression grows exponentially as the music box unwinds: x1 when full, about x11 when empty.
-  function wiseFactor() { return Math.exp(2.4 * (1 - s.cardinal.box / 100)); }
+  function wiseFactor() {
+    const base = Math.exp(2.4 * (1 - s.cardinal.box / 100));
+    return s.wiseCfg.endless ? base * (1 + s.time / 240) : base;
+  }
 
   function updateWise(dt) {
     const o = s.wiseOwl, c = s.cardinal;
-    if (!(s.winding && s.camUp && s.cam === 7)) c.box = Math.max(0.5, c.box - dt * 0.8);
+    if (!(s.winding && s.camUp && s.cam === 7)) c.box = Math.max(0.5, c.box - dt * s.wiseCfg.boxDrain);
     const f = wiseFactor();
     if (o.loc === 'roost') {
       o.t -= dt * f;
@@ -694,12 +706,12 @@ const Game = (() => {
   }
 
   function appearWise(f) {
-    const o = s.wiseOwl;
+    const o = s.wiseOwl, cfg = s.wiseCfg;
     const choices = WISE_LOCS.filter(l => l !== o.last);
     o.loc = choices[Math.floor(Math.random() * choices.length)];
     o.last = o.loc;
     o.prog = 0;
-    o.window = clamp(8 / Math.sqrt(f), 3, 8);
+    o.window = clamp(cfg.windowMax / Math.sqrt(f), cfg.windowMin, cfg.windowMax);
     o.t = o.window;
     if (o.loc === 'left') { Sfx.play.hoot(-0.85, 0.3); Sfx.play.footsteps(-0.8, 2, 0.25); }
     else if (o.loc === 'right') { Sfx.play.hoot(0.85, 0.3); Sfx.play.rustle(0.85, 0.35); }
@@ -714,18 +726,20 @@ const Game = (() => {
     } else {
       o.loc = 'arriving';
       o.t = 1.3;
-      o.window = Math.max(3.5, o.window);
+      o.window = Math.max(Math.min(3.5, cfg.windowMax), o.window);
       Sfx.play.wings(0, 0.6, 6);
     }
   }
 
   function repelWise() {
-    const o = s.wiseOwl;
+    const o = s.wiseOwl, cfg = s.wiseCfg;
     const pan = o.loc === 'left' ? -0.8 : o.loc === 'right' ? 0.8 : 0;
     Sfx.play.wings(pan, 0.25, 4);
     Sfx.play.hoot(pan, 0.12);
+    s.wiseRepels++;
+    if (cfg.powerGain > 0 && !s.powerOut) s.power = Math.min(100, s.power + cfg.powerGain);
     o.loc = 'roost'; o.cam = null; o.prog = 0;
-    o.t = rand(7, 12);
+    o.t = rand(cfg.restMin, cfg.restMax);
   }
 
   function updateFold(dt) {
@@ -786,6 +800,10 @@ const Game = (() => {
       power_out: !survived && s.killer === 'power',
       owl_seen: s.owl.seen,
       custom_total: Object.values(s.ai).reduce((a, b) => a + b, 0),
+      repels: s.wiseRepels,
+      elapsed: s.time,
+      wise_kill: s.wiseKill,
+      power_left: Math.max(0, Math.ceil(s.power)),
     };
     let death = survived ? null : DEATH[result.killer] || DEATH.raven;
     if (!survived && s.wise && s.wiseKill) death = { ...WISE_DEATH[s.wiseKill], hint: WISE_DEATH[s.wiseKill].hint + WISE_SUFFIX };
@@ -933,6 +951,10 @@ const Game = (() => {
   }
 
   function hourLabel() {
+    if (s.wiseCfg.endless) {
+      const m = Math.floor(s.time / 60), sec = Math.floor(s.time % 60);
+      return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+    }
     const h = Math.floor(s.clock);
     return h === 0 ? '12 AM' : `${h} AM`;
   }
@@ -944,7 +966,12 @@ const Game = (() => {
     ctx.font = '54px VT323, monospace';
     ctx.fillText(hourLabel(), W - 30, 56);
     ctx.font = '26px VT323, monospace';
-    ctx.fillText(s.night === 0 ? 'Custom Night' : s.wise ? 'Wise Night' : `Night ${s.night}`, W - 30, 84);
+    ctx.fillText(s.night === 0 ? 'Custom Night' : s.wise ? s.wiseCfg.label : `Night ${s.night}`, W - 30, 84);
+    if (s.wiseCfg.endless) {
+      ctx.fillStyle = '#d4b472';
+      ctx.font = '24px VT323, monospace';
+      ctx.fillText(`Repelled: ${s.wiseRepels}`, W - 30, 110);
+    }
 
     ctx.textAlign = 'left';
     ctx.font = '28px VT323, monospace';
@@ -985,7 +1012,7 @@ const Game = (() => {
     }
     if (s.cardinal.phase === 'cage' && s.cardinal.box < 35 && Math.floor(s.time * 3) % 2 && !s.powerOut) {
       ctx.fillStyle = '#ff5a4a'; ctx.font = '40px VT323, monospace'; ctx.textAlign = 'right';
-      ctx.fillText('♪ !', W - 30, 130);
+      ctx.fillText('♪ !', W - 30, s.wiseCfg.endless ? 156 : 130);
     }
     if (s.sub.active) {
       ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(14, 14, 156, 40);
@@ -998,9 +1025,9 @@ const Game = (() => {
       ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = `rgba(239,233,218,${clamp(1 - (s.time - 2.5) / 1.5, 0, 1)})`;
       ctx.textAlign = 'center'; ctx.font = '72px VT323, monospace';
-      ctx.fillText('12:00 AM', W / 2, H / 2 - 10);
+      ctx.fillText(s.wiseCfg.endless ? 'ENDLESS VIGIL' : '12:00 AM', W / 2, H / 2 - 10);
       ctx.font = '40px VT323, monospace';
-      ctx.fillText(s.night === 0 ? 'Custom Night' : s.wise ? 'Wise Night' : `${['', '1st', '2nd', '3rd', '4th', '5th', '6th'][s.night]} Night`, W / 2, H / 2 + 40);
+      ctx.fillText(s.night === 0 ? 'Custom Night' : s.wise ? (s.wiseCfg.endless ? 'Keep watch as long as you can' : s.wiseCfg.label) : `${['', '1st', '2nd', '3rd', '4th', '5th', '6th'][s.night]} Night`, W / 2, H / 2 + 40);
     }
     ctx.restore();
   }

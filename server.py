@@ -18,6 +18,7 @@ import game_data as gd
 
 ROOT = Path(__file__).resolve().parent
 STATIC_DIR = ROOT / "static"
+OWL_DIR = ROOT / "owl"
 SAVE_PATH = ROOT / "data" / "save.json"
 BIRD_IDS = list(gd.BIRDS.keys()) + list(gd.SECRET_BIRDS.keys())
 MAX_STORY_NIGHT = 6
@@ -162,13 +163,17 @@ class GameHandler(SimpleHTTPRequestHandler):
 
     def _is_allowed_static(self, raw_path):
         clean = urlsplit(raw_path).path
-        if clean in ("/", "/index.html"):
+        if clean in ("/", "/index.html", "/owl", "/owl/"):
             return True
-        if not clean.startswith("/static/"):
+        if clean.startswith("/static/"):
+            allowed_root = STATIC_DIR.resolve()
+        elif clean.startswith("/owl/"):
+            allowed_root = OWL_DIR.resolve()
+        else:
             return False
         target = Path(self.translate_path(clean)).resolve()
         try:
-            target.relative_to(STATIC_DIR.resolve())
+            target.relative_to(allowed_root)
             return True
         except ValueError:
             return False

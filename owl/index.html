@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WISE NIGHT — The Owl Keeps Watch</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23090705'/%3E%3Ccircle cx='10.5' cy='16' r='5' fill='none' stroke='%23c9a452' stroke-width='1.5'/%3E%3Ccircle cx='21.5' cy='16' r='5' fill='none' stroke='%23c9a452' stroke-width='1.5'/%3E%3Cline x1='15.5' y1='16' x2='16.5' y2='16' stroke='%23c9a452' stroke-width='1.5'/%3E%3Ccircle cx='10.5' cy='16' r='2.2' fill='%23ffb030'/%3E%3Ccircle cx='21.5' cy='16' r='2.2' fill='%23ffb030'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="../static/style.css" />
+  <link rel="stylesheet" href="owl.css" />
+</head>
+<body class="owl-theme">
+  <div id="stage">
+    <canvas id="screen" width="1280" height="720"></canvas>
+
+    <!-- Main menu -->
+    <div id="menu" class="overlay">
+      <div class="menu-left">
+        <div class="owl-tag">E.W. &middot; THE SIXTH SONGBIRD</div>
+        <h1 class="title">WISE NIGHT</h1>
+        <div class="subtitle">The Owl Keeps Watch</div>
+
+        <div class="mode-picker" role="radiogroup" aria-label="Game mode">
+          <button class="mode-pill active" data-mode="standard">Wise Night</button>
+          <button class="mode-pill" data-mode="relentless">Relentless</button>
+          <button class="mode-pill" data-mode="endless">Endless Vigil</button>
+        </div>
+        <div id="mode-desc" class="mode-desc"></div>
+
+        <div class="menu-buttons">
+          <button data-action="play" id="btn-play">Begin Shift</button>
+          <button data-action="rules">The Five Rules</button>
+          <button data-action="journal">Journal &amp; Records</button>
+          <button data-action="settings">Settings</button>
+        </div>
+
+        <div id="menu-stats" class="menu-stats"></div>
+      </div>
+      <div class="menu-foot">
+        <span>Standalone Owl Night &middot; Progress saved in this browser.</span>
+        <a class="foot-link" href="../">Play full HALCYON &rarr;</a>
+      </div>
+    </div>
+
+    <!-- Rules / Field Guide -->
+    <div id="rules" class="overlay panel hidden">
+      <h2>The Five Rules</h2>
+      <p class="rules-lead">Tonight the other Songbirds sleep. Only the Owl keeps watch. It is old and patient, and it plays by rules.</p>
+      <div class="rules-grid">
+        <div class="rule-card">
+          <div class="rule-head"><span>1. Where the Sun Goes Down</span><kbd>Q</kbd></div>
+          <p>A hush and footsteps from the <b>LEFT</b> doorway. Close the <b>LEFT door</b> and keep it shut until wings carry it away.</p>
+        </div>
+        <div class="rule-card">
+          <div class="rule-head"><span>2. Where the Sun Comes Up</span><kbd>D</kbd></div>
+          <p>Rustling on the <b>RIGHT</b> doorway. Turn on the <b>RIGHT light</b> and hold a dawn before the dawn until it retreats.</p>
+        </div>
+        <div class="rule-card">
+          <div class="rule-head"><span>3. Pressed to the Glass</span><kbd>Hold F</kbd></div>
+          <p>Three ratcheting clicks at the <b>window behind your desk</b>. Hold <b>F</b> (or the desk paper) to fold a paper crane while it watches.</p>
+        </div>
+        <div class="rule-card">
+          <div class="rule-head"><span>4. Inside Your Screens</span><kbd>1-9 &middot; Z</kbd></div>
+          <p>A camera button on the map flickers with static. Open <b>Space</b>, switch to that camera, and press <b>Z</b> (or click TAZE) to send lightning down the wire.</p>
+        </div>
+        <div class="rule-card">
+          <div class="rule-head"><span>5. Beside You in the Room</span><kbd>X</kbd></div>
+          <p>The office lamp flickers and wings beat overhead. Lower the monitor and put on the <b>Mask (X)</b>. Keep it on until it looks away.</p>
+        </div>
+        <div class="rule-card rule-card-box">
+          <div class="rule-head"><span>And Mind the Little Song</span><kbd>CAM 7 &middot; Hold W</kbd></div>
+          <p>Keep the Parlor music box wound. As it unwinds, the Owl's hunger does not grow &mdash; it <b>multiplies</b>, up to 11&times; faster.</p>
+        </div>
+      </div>
+      <div class="rules-actions">
+        <button data-action="play">Begin Shift</button>
+        <button class="back" data-action="back">Back</button>
+      </div>
+    </div>
+
+    <!-- Journal & Records -->
+    <div id="journal" class="overlay panel hidden">
+      <h2>Journal &amp; Records</h2>
+      <div class="archive-wrap">
+        <div id="journal-list" class="archive-list"></div>
+        <div id="journal-doc" class="archive-doc"></div>
+      </div>
+      <button class="back" data-action="back">Back</button>
+    </div>
+
+    <!-- Settings -->
+    <div id="settings" class="overlay panel hidden">
+      <h2>Settings</h2>
+      <label>Master volume <input type="range" id="set-volume" min="0" max="100" value="80" /></label>
+      <label><input type="checkbox" id="set-voice" checked /> Read phone call aloud (text-to-speech)</label>
+      <label><input type="checkbox" id="set-skip-call" /> Skip opening phone call</label>
+      <label><input type="checkbox" id="set-warp" checked /> Office lens warp</label>
+      <label><input type="checkbox" id="set-shake" checked /> Screen shake</label>
+      <button id="btn-reset" class="danger">Erase Owl Night records</button>
+      <div class="controls-help">
+        <h3>Controls</h3>
+        <p><b>Mouse</b> near screen edges to look around. Click door, light, mask, wind, and taze controls.</p>
+        <p><b>Space</b> camera monitor &middot; <b>1-9</b> pick camera &middot; <b>Q / E</b> left / right door &middot; <b>A / D</b> left / right light</p>
+        <p><b>Hold F</b> fold a paper crane &middot; <b>Hold W</b> on CAM 7 to wind the music box &middot; <b>M</b> mute call</p>
+        <p><b>X</b> put on / remove the mask &middot; <b>Z</b> taze the camera you are viewing</p>
+      </div>
+      <button class="back" data-action="back">Back</button>
+    </div>
+
+    <!-- Death / Victory -->
+    <div id="message" class="overlay message hidden">
+      <h2 id="msg-title"></h2>
+      <p id="msg-body"></p>
+      <p id="msg-hint" class="hint"></p>
+      <div class="msg-actions">
+        <button id="msg-retry">Try again</button>
+        <button id="msg-extra" class="hidden"></button>
+        <button id="msg-menu">Main menu</button>
+      </div>
+    </div>
+
+    <!-- In-game subtitles / toasts -->
+    <div id="subtitles" class="subtitles hidden"></div>
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="../static/js/audio.js"></script>
+  <script src="../static/js/sprites.js"></script>
+  <script src="../static/js/scenes.js"></script>
+  <script src="../static/js/game.js"></script>
+  <script src="owl.js"></script>
+</body>
+</html>
