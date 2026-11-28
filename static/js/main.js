@@ -6,7 +6,11 @@
   const STORY_BIRDS = ['raven', 'eagle', 'cardinal', 'dove', 'crane'];
   const WISE_NIGHT = 7;
   const SCALE = { raven: 0.44, eagle: 0.38, cardinal: 0.44, dove: 0.44, crane: 0.31, owl: 0.5 };
-  const settings = Object.assign({ volume: 80, voice: true, warp: true, shake: true }, JSON.parse(localStorage.getItem('halcyon.settings') || '{}'));
+  function loadSettings() {
+    try { return JSON.parse(localStorage.getItem('halcyon.settings') || '{}') || {}; }
+    catch (e) { return {}; }
+  }
+  const settings = Object.assign({ volume: 80, voice: true, warp: true, shake: true }, loadSettings());
   let data = null;
   let mode = 'menu';
   let lastNight = null;
@@ -26,14 +30,9 @@
   Game.init(canvas);
   Overtime.init(canvas);
 
-  async function api(path, body) {
-    const r = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
-    return r.json();
-  }
-
   async function refresh() {
     try {
-      data = await api('/api/state');
+      data = await Store.state();
     } catch (e) {
       data = null;
     }
@@ -41,7 +40,7 @@
   }
 
   function applySettings() {
-    localStorage.setItem('halcyon.settings', JSON.stringify(settings));
+    try { localStorage.setItem('halcyon.settings', JSON.stringify(settings)); } catch (e) { /* ignore storage errors */ }
     Sfx.setVolume(settings.volume / 100);
     Sfx.voice = settings.voice;
   }
@@ -151,7 +150,7 @@
   $('set-shake').onchange = e => { settings.shake = e.target.checked; applySettings(); };
   $('btn-reset').onclick = async () => {
     if (!confirm('Erase all progress, cranes and records?')) return;
-    data = await api('/api/reset', {});
+    data = await Store.reset();
     renderMenu();
   };
 
@@ -198,7 +197,7 @@
     mode = 'overtime';
     Overtime.run(t.id, { ...t, ot: n }, async res => {
       if (res.left) return refresh();
-      try { data = await api('/api/overtime', { ot: n, ...res }); } catch (e) { /* keep old data */ }
+      try { data = await Store.overtime({ ot: n, ...res }); } catch (e) { /* keep old data */ }
       mode = 'message';
       show('message');
       $('message').classList.remove('ending');
@@ -245,7 +244,7 @@
   async function onNightEnd(result, death) {
     let res = null;
     const owlBefore = owlSeen();
-    try { res = await api('/api/result', result); data = res; } catch (e) { /* keep old data */ }
+    try { res = await Store.result(result); data = res; } catch (e) { /* keep old data */ }
     Game.stop();
     mode = 'message';
     show('message');

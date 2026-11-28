@@ -12,6 +12,7 @@ import webbrowser
 from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import game_data as gd
 
@@ -157,7 +158,26 @@ def apply_result(save, result):
 
 class GameHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
-        super().__init__(*args, directory=str(STATIC_DIR), **kwargs)
+        super().__init__(*args, directory=str(ROOT), **kwargs)
+
+    def _is_allowed_static(self, raw_path):
+        clean = urlsplit(raw_path).path
+        if clean in ("/", "/index.html"):
+            return True
+        if not clean.startswith("/static/"):
+            return False
+        target = Path(self.translate_path(clean)).resolve()
+        try:
+            target.relative_to(STATIC_DIR.resolve())
+            return True
+        except ValueError:
+            return False
+
+    def send_head(self):
+        if not self._is_allowed_static(self.path):
+            self.send_error(HTTPStatus.NOT_FOUND)
+            return None
+        return super().send_head()
 
     def log_message(self, fmt, *args):
         if "/api/" in (self.path or ""):

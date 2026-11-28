@@ -313,8 +313,7 @@ const Game = (() => {
     Sfx.play.pickup();
     toast(`<b>ONE OF MARA'S PAPER CRANES</b>You unfold it carefully...`);
     try {
-      const r = await fetch('/api/crane', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ night: s.night }) });
-      const d = await r.json();
+      const d = await Store.crane(s.night);
       if (s && d.note) toast(`<b>MARA'S CRANE ${d.found} / 5</b>${escapeHtml(d.note)}`, 10);
     } catch (e) { /* offline: the result post will still record it */ }
   }
